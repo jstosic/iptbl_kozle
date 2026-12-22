@@ -25,6 +25,8 @@ Purpose: complete point-in-time documentation of all iptables/firewall/DNS-relev
 | `config/netplan.yaml` | both netplan files (DHCP only — no secrets) |
 | `config/dnsmasq-wg/` | the WireGuard DNS: `dnsmasq-wireguard.service` + `/etc/dnsmasq-wireguard.conf` + libvirt's own dnsmasq facts |
 | `config/packages.txt` | relevant package versions |
+| `history/gx150-asusp5b-firewall-history.md` | **lineage of every current rule** — gx150 bridged/WG-hub era, asusP5B docker era, how today's DNAT+hairpin convention formed (distilled from the migration PDF) |
+| `history/asusP5b-rules.v4.saved-2026-04-09` | asusP5B's full persisted ruleset (predecessor of kozle's, extracted from the PDF) |
 | `phase2-dns-plan.md` | **planned change, not yet applied** — review this |
 
 ## Who owns which rules
@@ -40,7 +42,7 @@ Rules come from three independent writers; the custom ones are only a small frac
 | `filter INPUT` | `-p tcp --dport 25 -j ACCEPT` | accept SMTP to host (then DNAT→mail VM) |
 | `filter FORWARD` | `-d 192.168.122.104 --dport 25,465,993,143 -j ACCEPT` | publish mail-server VM |
 | `filter FORWARD` | `-m state RELATED,ESTABLISHED -j ACCEPT` | return traffic |
-| `filter FORWARD` | `-d 192.168.122.145 --dport 636 -j ACCEPT` | publish nagios VM (LDAPS) |
+| `filter FORWARD` | `-d 192.168.122.145 --dport 636 -j ACCEPT` | LDAPS 636 — lineage: mail-server's LDAP auth (asusP5B: 636→192.168.1.87, see `history/`); current .145 lease is the nagios VM |
 | `filter FORWARD` | `-i wg0 -o enp4s0 -j ACCEPT` / `-i enp4s0 -o wg0 -m conntrack ESTABLISHED -j ACCEPT` | WG→LAN routing |
 | `nat PREROUTING` | `enp4s0 --dport 25 → 192.168.122.104:25` | mail from WAN/LAN |
 | `nat PREROUTING` | `--dport 8123,3000 → 192.168.122.209` | Home Assistant |
