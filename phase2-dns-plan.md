@@ -7,6 +7,11 @@
 > Verified: FORWARD rules #1-2 (before DOCKER-USER); HA/8123 + 465 publishes healthy through FORWARD;
 > virbr0-sourced queries correctly NOT captured (refused, by design); host resolution via router untouched.
 > Pending: end-to-end query from a physical LAN client (run `nslookup ris.mk 192.168.100.73` on a LAN PC).
+> **Follow-up 2026-12-22 (same day):** asusP5B (192.168.1.40) tested — its WG site-link traffic arrives
+> with source `10.10.0.1` (hub subnet), not `192.168.1.0/24`; rules #14/15 re-scoped to `-s 10.10.0.0/24`
+> and verified end-to-end from asusP5B: `ris.mk→.73`, PTR `.48→ns.ris.mk`, recursion OK. Live PREROUTING
+> now carries 4 DNAT rules for 53: `-i enp4s0` (LAN, unscoped src) + `-i wg0 -s 10.10.0.0/24` (asusP5B site).
+> Note: `192.168.1.0/24`-sourced rules were dropped — that subnet never actually arrives on wg0.
 
 Goal: LAN + WG clients use the `dns` KVM VM (bind9, `192.168.122.162`, NAT-only) as resolver.
 Address retired: ~~192.168.100.48~~ (no router reservation exists; .48 may get leased from the pool — not reused).
@@ -83,6 +88,8 @@ resolvectl query example.org
 ```bash
 sudo iptables -t nat -D PREROUTING -i enp4s0 -p udp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
 sudo iptables -t nat -D PREROUTING -i enp4s0 -p tcp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
+sudo iptables -t nat -D PREROUTING -i wg0 -s 10.10.0.0/24 -p udp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
+sudo iptables -t nat -D PREROUTING -i wg0 -s 10.10.0.0/24 -p tcp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
 sudo iptables -t nat -D POSTROUTING -d 192.168.122.162/32 -p udp --dport 53 -j MASQUERADE
 sudo iptables -t nat -D POSTROUTING -d 192.168.122.162/32 -p tcp --dport 53 -j MASQUERADE
 sudo iptables -D FORWARD -p udp -d 192.168.122.162 --dport 53 -j ACCEPT
