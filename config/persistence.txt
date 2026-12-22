@@ -1,0 +1,38 @@
+== /etc/iptables ==
+total 36
+drwxr-xr-x   2 root root  4096 Apr 16  2026 .
+drwxr-xr-x 146 root root 12288 Dec 22 06:35 ..
+-rw-r-----   1 root root 15038 Oct 24 19:26 rules.v4
+-rw-r-----   1 root root  1476 Oct 24 19:26 rules.v6
+
+== netfilter-persistent ==
+enabled
+● netfilter-persistent.service - netfilter persistent configuration
+     Loaded: loaded (/usr/lib/systemd/system/netfilter-persistent.service; enabled; preset: enabled)
+    Drop-In: /usr/lib/systemd/system/netfilter-persistent.service.d
+             └─iptables.conf
+
+== nftables.service ==
+disabled
+
+== if-up.d / if-pre-up.d ==
+/etc/network/if-pre-up.d/:
+total 12
+drwxr-xr-x 2 root root 4096 Apr  7  2026 .
+drwxr-xr-x 6 root root 4096 May  5  2026 ..
+lrwxrwxrwx 1 root root   29 Apr  8  2024 bridge -> /lib/bridge-utils/ifupdown.sh
+-rwxr-xr-x 1 root root  348 Jan 31  2024 ethtool
+
+/etc/network/if-up.d/:
+total 16
+drwxr-xr-x 2 root root 4096 May  5  2026 .
+drwxr-xr-x 6 root root 4096 May  5  2026 ..
+-rwxr-xr-x 1 root root 1689 Jan 31  2024 ethtool
+-rwxr-xr-x 1 root root  757 Jan 21  2021 ubuntu-fan
+
+== root crontab ==
+no crontab for root
+
+== firewall-ish units ==
+iptables.service                                                              alias           -
+nftables.service                                                              disabled        enabled

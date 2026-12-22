@@ -1,0 +1,4 @@
+/etc/dnsmasq-wireguard.conf
+/etc/dnsmasq-wireguard.conf.bak-20261217
+/etc/systemd/system/dnsmasq-wireguard.service
+/etc/systemd/system/multi-user.target.wants/dnsmasq-wireguard.service

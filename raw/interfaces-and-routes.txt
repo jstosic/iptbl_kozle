@@ -1,0 +1,47 @@
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp4s0           UP             192.168.100.73/24 metric 100 fe80::3a2c:4aff:feb0:19b/64 
+wg0              UNKNOWN        10.9.0.1/24 
+virbr0           UP             192.168.122.1/24 
+br-11c40c4bc305  UP             172.18.0.1/16 fe80::ac6a:3fff:fe6d:a588/64 
+docker0          UP             172.17.0.1/16 fe80::9c2c:7fff:fe0b:5492/64 
+br-5e6e3d898356  UP             172.21.0.1/16 fe80::41d:aff:feab:90d9/64 
+br-7800c1750502  UP             172.19.0.1/16 fe80::64c1:c6ff:fe3a:c4df/64 
+veth0eb0ec2@if2  UP             fe80::8b2:3bff:fe57:e298/64 
+veth4a7ff7f@if2  UP             fe80::c4e5:18ff:fee2:c968/64 
+vnet1            UNKNOWN        fe80::fc54:ff:fed0:e412/64 
+vnet2            UNKNOWN        fe80::fc54:ff:fe7a:6c4/64 
+vnet3            UNKNOWN        fe80::fc54:ff:fe64:290f/64 
+vnet4            UNKNOWN        fe80::fc54:ff:fec0:23de/64 
+veth130c09c@if2  UP             fe80::18d1:75ff:fe9c:1cba/64 
+veth8831d66@if2  UP             fe80::3cc6:d6ff:febc:678f/64 
+vnet6            UNKNOWN        fe80::fc54:ff:fe0d:c121/64 
+br-c926f0808fd9  UP             172.20.0.1/16 fe80::bc16:2fff:fe4f:346e/64 
+vethe3a12d3@if2  UP             fe80::b0e6:1cff:fed9:9bce/64 
+vethdc7441e@if2  UP             fe80::7c4a:3ff:fed4:ac93/64 
+vethdb01352@if2  UP             fe80::3c9b:5dff:fe60:c928/64 
+ai               UNKNOWN        10.110.120.100/32 
+vethfd69bf3@if2  UP             fe80::94e7:7eff:fecf:4c15/64 
+vnet34           UNKNOWN        fe80::fc54:ff:fe49:8dfe/64 
+
+default via 192.168.100.1 dev enp4s0 proto dhcp src 192.168.100.73 metric 100 
+10.9.0.0/24 dev wg0 proto kernel scope link src 10.9.0.1 
+10.10.0.0/24 dev wg0 scope link 
+10.110.120.0/24 dev ai scope link 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 
+172.18.0.0/16 dev br-11c40c4bc305 proto kernel scope link src 172.18.0.1 
+172.19.0.0/16 dev br-7800c1750502 proto kernel scope link src 172.19.0.1 
+172.20.0.0/16 dev br-c926f0808fd9 proto kernel scope link src 172.20.0.1 
+172.21.0.0/16 dev br-5e6e3d898356 proto kernel scope link src 172.21.0.1 
+192.168.1.0/24 dev wg0 scope link 
+192.168.100.0/24 dev enp4s0 proto kernel scope link src 192.168.100.73 metric 100 
+192.168.100.1 dev enp4s0 proto dhcp scope link src 192.168.100.73 metric 100 
+192.168.122.0/24 dev virbr0 proto kernel scope link src 192.168.122.1 
+
+enp4s0           UP             38:2c:4a:b0:01:9b <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wg0              UNKNOWN        <POINTOPOINT,NOARP,UP,LOWER_UP> 
+virbr0           UP             52:54:00:b2:95:60 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-11c40c4bc305  UP             ae:6a:3f:6d:a5:88 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+docker0          UP             9e:2c:7f:0b:54:92 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-5e6e3d898356  UP             06:1d:0a:ab:90:d9 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-7800c1750502  UP             66:c1:c6:3a:c4:df <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-c926f0808fd9  UP             be:16:2f:4f:34:6e <BROADCAST,MULTICAST,UP,LOWER_UP> 

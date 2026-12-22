@@ -1,0 +1,5 @@
+pid: 372614
+cmdline:
+/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/dnsmasq-wireguard.conf --pid-file=/run/dnsmasq-wireguard.pid 
+unit:
+0::/system.slice/dnsmasq-wireguard.service

@@ -1,0 +1,16 @@
+dnsmasq service unit file:
+# /etc/systemd/system/dnsmasq-wireguard.service
+[Unit]
+Description=DNS resolver for WireGuard clients
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/sbin/dnsmasq --test --conf-file=/etc/dnsmasq-wireguard.conf
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/dnsmasq-wireguard.conf --pid-file=/run/dnsmasq-wireguard.pid
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

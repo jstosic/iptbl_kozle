@@ -1,0 +1,2 @@
+libvirt dnsmasq pid: 1638
+/usr/sbin/dnsmasq --conf-file=/var/lib/libvirt/dnsmasq/default.conf --leasefile-ro --dhcp-script=/usr/lib/libvirt/libvirt_leaseshelper 

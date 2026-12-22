@@ -1,0 +1,442 @@
+table ip mangle {
+	chain PREROUTING {
+		type filter hook prerouting priority mangle; policy accept;
+	}
+
+	chain INPUT {
+		type filter hook input priority mangle; policy accept;
+	}
+
+	chain FORWARD {
+		type filter hook forward priority mangle; policy accept;
+	}
+
+	chain OUTPUT {
+		type route hook output priority mangle; policy accept;
+	}
+
+	chain POSTROUTING {
+		type filter hook postrouting priority mangle; policy accept;
+		counter packets 1931822702 bytes 1846138569020 jump LIBVIRT_PRT
+	}
+
+	chain LIBVIRT_PRT {
+		oifname "virbr0" udp dport 68 counter packets 2354 bytes 775816 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
+	}
+}
+table ip raw {
+	chain PREROUTING {
+		type filter hook prerouting priority raw; policy accept;
+		ip daddr 172.19.0.2 iifname != "br-140ad4fa368a" counter packets 0 bytes 0 drop
+		ip daddr 172.18.0.2 iifname != "br-11c40c4bc305" counter packets 0 bytes 0 drop
+		ip daddr 172.19.0.2 iifname != "br-7800c1750502" counter packets 0 bytes 0 drop
+		ip daddr 172.21.0.2 iifname != "br-5e6e3d898356" counter packets 0 bytes 0 drop
+		ip daddr 172.21.0.4 iifname != "br-5e6e3d898356" counter packets 0 bytes 0 drop
+		ip daddr 172.20.0.2 iifname != "br-c926f0808fd9" counter packets 0 bytes 0 drop
+		ip daddr 172.21.0.3 iifname != "br-5e6e3d898356" counter packets 0 bytes 0 drop
+		ip daddr 172.20.0.3 iifname != "br-c926f0808fd9" counter packets 0 bytes 0 drop
+		ip daddr 172.17.0.2 iifname != "docker0" counter packets 0 bytes 0 drop
+		ip daddr 127.0.0.1 iifname != "lo" tcp dport 7684 counter packets 0 bytes 0 drop
+	}
+
+	chain OUTPUT {
+		type filter hook output priority raw; policy accept;
+	}
+}
+table ip filter {
+	chain INPUT {
+		type filter hook input priority filter; policy accept;
+		tcp dport 25 counter packets 8 bytes 411 accept
+		counter packets 1037282752 bytes 1030531188300 jump LIBVIRT_INP
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy accept;
+		counter packets 911919124 bytes 797263920777 jump DOCKER-USER
+		counter packets 911919124 bytes 797263920777 jump DOCKER-FORWARD
+		ip daddr 192.168.122.104 tcp dport 25 counter packets 1939324 bytes 131414966 accept
+		ip daddr 192.168.122.104 tcp dport 465 counter packets 105825 bytes 9903670 accept
+		ip daddr 192.168.122.104 tcp dport 993 counter packets 106746 bytes 10413358 accept
+		ip daddr 192.168.122.104 tcp dport 143 counter packets 27779 bytes 2575025 accept
+		ct state related,established counter packets 846107351 bytes 758518573701 accept
+		ip daddr 192.168.122.145 tcp dport 636 counter packets 156145 bytes 9345533 accept
+		counter packets 9205830 bytes 554040813 jump LIBVIRT_FWX
+		counter packets 9205830 bytes 554040813 jump LIBVIRT_FWI
+		counter packets 9205830 bytes 554040813 jump LIBVIRT_FWO
+		iifname "wg0" oifname "enp4s0" counter packets 46255 bytes 3613854 accept
+		iifname "enp4s0" oifname "wg0" ct state related,established counter packets 0 bytes 0 accept
+	}
+
+	chain OUTPUT {
+		type filter hook output priority filter; policy accept;
+		counter packets 1019903588 bytes 1048874648763 jump LIBVIRT_OUT
+	}
+
+	chain DOCKER-FORWARD {
+		counter packets 911919124 bytes 797263920777 jump DOCKER-CT
+		counter packets 887672184 bytes 781568130183 jump DOCKER-INTERNAL
+		counter packets 887672184 bytes 781568130183 jump DOCKER-BRIDGE
+		iifname "br-11c40c4bc305" counter packets 829 bytes 79919 accept
+		iifname "br-5e6e3d898356" counter packets 2493 bytes 247477 accept
+		iifname "br-7800c1750502" counter packets 29961823 bytes 22308183300 accept
+		iifname "docker0" counter packets 9263 bytes 705864 accept
+		iifname "br-c926f0808fd9" counter packets 8804 bytes 17754878 accept
+	}
+
+	chain DOCKER-USER {
+	}
+
+	chain LIBVIRT_FWI {
+		ip daddr 192.168.122.0/24 oifname "virbr0" ct state related,established counter packets 0 bytes 0 accept
+		oifname "virbr0" counter packets 0 bytes 0 reject
+		ip daddr 192.168.122.0/24 oifname "virbr0" ct state related,established counter packets 0 bytes 0 accept
+		oifname "virbr0" counter packets 0 bytes 0 reject
+		ip daddr 192.168.122.104 tcp dport 25 counter packets 0 bytes 0 accept
+		ip daddr 192.168.122.0/24 oifname "virbr0" ct state related,established counter packets 0 bytes 0 accept
+		oifname "virbr0" counter packets 0 bytes 0 reject
+		ip daddr 192.168.122.0/24 oifname "virbr0" ct state related,established counter packets 0 bytes 0 accept
+		oifname "virbr0" counter packets 0 bytes 0 reject
+		ip daddr 192.168.122.0/24 oifname "virbr0" ct state related,established counter packets 0 bytes 0 accept
+		oifname "virbr0" counter packets 0 bytes 0 reject
+		ip daddr 192.168.122.0/24 oifname "virbr0" ct state related,established counter packets 0 bytes 0 accept
+		oifname "virbr0" counter packets 0 bytes 0 reject
+		ip daddr 192.168.122.0/24 oifname "virbr0" ct state related,established counter packets 0 bytes 0 accept
+		oifname "virbr0" counter packets 0 bytes 0 reject
+	}
+
+	chain LIBVIRT_FWO {
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 1497113 bytes 89831617 accept
+		iifname "virbr0" counter packets 0 bytes 0 reject
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 2 bytes 120 accept
+		iifname "virbr0" counter packets 0 bytes 0 reject
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" counter packets 0 bytes 0 reject
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" counter packets 0 bytes 0 reject
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" counter packets 0 bytes 0 reject
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" counter packets 0 bytes 0 reject
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" counter packets 0 bytes 0 reject
+	}
+
+	chain LIBVIRT_FWX {
+		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+	}
+
+	chain LIBVIRT_INP {
+		iifname "virbr0" udp dport 53 counter packets 177993 bytes 12175113 accept
+		iifname "virbr0" tcp dport 53 counter packets 60 bytes 3708 accept
+		iifname "virbr0" udp dport 67 counter packets 2371 bytes 763712 accept
+		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		iifname "virbr0" udp dport 67 counter packets 0 bytes 0 accept
+		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
+	}
+
+	chain LIBVIRT_OUT {
+		oifname "virbr0" udp dport 53 counter packets 32 bytes 2504 accept
+		oifname "virbr0" tcp dport 53 counter packets 6 bytes 378 accept
+		oifname "virbr0" udp dport 68 counter packets 2354 bytes 775816 accept
+		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
+		oifname "virbr0" udp dport 68 counter packets 0 bytes 0 accept
+		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
+	}
+
+	chain DOCKER {
+		ip daddr 172.17.0.2 iifname != "docker0" oifname "docker0" tcp dport 8080 counter packets 0 bytes 0 accept
+		ip daddr 172.20.0.3 iifname != "br-c926f0808fd9" oifname "br-c926f0808fd9" tcp dport 8080 counter packets 64 bytes 3840 accept
+		ip daddr 172.21.0.3 iifname != "br-5e6e3d898356" oifname "br-5e6e3d898356" tcp dport 80 counter packets 1 bytes 60 accept
+		ip daddr 172.21.0.4 iifname != "br-5e6e3d898356" oifname "br-5e6e3d898356" tcp dport 8080 counter packets 0 bytes 0 accept
+		ip daddr 172.21.0.2 iifname != "br-5e6e3d898356" oifname "br-5e6e3d898356" tcp dport 3306 counter packets 261 bytes 15660 accept
+		ip daddr 172.19.0.2 iifname != "br-7800c1750502" oifname "br-7800c1750502" udp dport 51413 counter packets 39189 bytes 4844699 accept
+		ip daddr 172.19.0.2 iifname != "br-7800c1750502" oifname "br-7800c1750502" tcp dport 51413 counter packets 0 bytes 0 accept
+		ip daddr 172.19.0.2 iifname != "br-7800c1750502" oifname "br-7800c1750502" tcp dport 9091 counter packets 2 bytes 120 accept
+		ip daddr 172.18.0.2 iifname != "br-11c40c4bc305" oifname "br-11c40c4bc305" tcp dport 80 counter packets 0 bytes 0 accept
+		iifname != "br-11c40c4bc305" oifname "br-11c40c4bc305" counter packets 0 bytes 0 drop
+		iifname != "br-5e6e3d898356" oifname "br-5e6e3d898356" counter packets 0 bytes 0 drop
+		iifname != "br-7800c1750502" oifname "br-7800c1750502" counter packets 0 bytes 0 drop
+		iifname != "docker0" oifname "docker0" counter packets 0 bytes 0 drop
+		iifname != "br-c926f0808fd9" oifname "br-c926f0808fd9" counter packets 0 bytes 0 drop
+	}
+
+	chain DOCKER-BRIDGE {
+		oifname "br-11c40c4bc305" counter packets 0 bytes 0 jump DOCKER
+		oifname "br-5e6e3d898356" counter packets 263 bytes 15780 jump DOCKER
+		oifname "br-7800c1750502" counter packets 39191 bytes 4844819 jump DOCKER
+		oifname "docker0" counter packets 0 bytes 0 jump DOCKER
+		oifname "br-c926f0808fd9" counter packets 518 bytes 31080 jump DOCKER
+	}
+
+	chain DOCKER-CT {
+		oifname "br-11c40c4bc305" ct state related,established counter packets 799 bytes 2943193 accept
+		oifname "br-5e6e3d898356" ct state related,established counter packets 2190 bytes 1067720 accept
+		oifname "br-7800c1750502" ct state related,established counter packets 24214634 bytes 15665295396 accept
+		oifname "docker0" ct state related,established counter packets 17787 bytes 24586585 accept
+		oifname "br-c926f0808fd9" ct state related,established counter packets 11530 bytes 1897700 accept
+	}
+
+	chain DOCKER-INTERNAL {
+	}
+}
+table ip nat {
+	chain PREROUTING {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "enp4s0" tcp dport 25 counter packets 130842 bytes 7689292 dnat to 192.168.122.104:25
+		tcp dport 8123 counter packets 0 bytes 0 dnat to 192.168.122.209:8123
+		tcp dport 3000 counter packets 834 bytes 50040 dnat to 192.168.122.209:3000
+		ip daddr 10.8.0.2 tcp dport 80 counter packets 0 bytes 0 dnat to 192.168.122.81:80
+		ip daddr 10.8.0.2 tcp dport 443 counter packets 0 bytes 0 dnat to 192.168.122.81:443
+		ip daddr 10.8.0.2 tcp dport 81 counter packets 0 bytes 0 dnat to 192.168.122.240:80
+		tcp dport 143 counter packets 5555 bytes 293812 dnat to 192.168.122.104:143
+		tcp dport 993 counter packets 7497 bytes 424404 dnat to 192.168.122.104:993
+		tcp dport 465 counter packets 9424 bytes 524888 dnat to 192.168.122.104:465
+		tcp dport 636 counter packets 156272 bytes 9353153 dnat to 192.168.122.145:636
+		fib daddr type local counter packets 2594874 bytes 155222783 jump DOCKER
+	}
+
+	chain INPUT {
+		type nat hook input priority srcnat; policy accept;
+	}
+
+	chain OUTPUT {
+		type nat hook output priority dstnat; policy accept;
+		ip daddr != 127.0.0.0/8 fib daddr type local counter packets 66 bytes 4154 jump DOCKER
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip saddr 172.20.0.0/16 oifname != "br-c926f0808fd9" counter packets 101 bytes 6060 masquerade
+		ip saddr 172.17.0.0/16 oifname != "docker0" counter packets 153 bytes 49071 masquerade
+		ip saddr 172.19.0.0/16 oifname != "br-7800c1750502" counter packets 1682500 bytes 154116412 masquerade
+		ip saddr 172.21.0.0/16 oifname != "br-5e6e3d898356" counter packets 55 bytes 3300 masquerade
+		ip daddr 192.168.122.104 tcp dport 25 counter packets 130839 bytes 7689140 masquerade
+		ip saddr 172.18.0.0/16 oifname != "br-11c40c4bc305" counter packets 22 bytes 1320 masquerade
+		ip saddr 172.19.0.0/16 oifname != "br-140ad4fa368a" counter packets 30 bytes 1780 masquerade
+		counter packets 6830469 bytes 430460535 jump LIBVIRT_PRT
+		ip daddr 192.168.122.209 tcp dport 8123 counter packets 13054 bytes 783240 masquerade
+		ip daddr 192.168.122.209 tcp dport 3000 counter packets 0 bytes 0 masquerade
+		ip daddr 192.168.122.81 tcp dport 80 counter packets 488114 bytes 29286840 masquerade
+		ip daddr 192.168.122.81 tcp dport 443 counter packets 0 bytes 0 masquerade
+		ip daddr 192.168.122.239 tcp dport 80 counter packets 10911 bytes 654660 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 192.168.122.104 ip protocol tcp counter packets 3 bytes 180 masquerade
+		ip daddr 192.168.122.104 tcp dport 25 counter packets 0 bytes 0 masquerade
+		ip saddr 10.9.0.0/24 oifname "enp4s0" counter packets 42904 bytes 2995134 masquerade
+		ip saddr 10.10.0.0/24 oifname "enp4s0" counter packets 11 bytes 672 masquerade
+		ip daddr 192.168.122.145 tcp dport 636 counter packets 156149 bytes 9345773 masquerade
+		ip saddr 192.168.1.0/24 ip daddr 192.168.100.0/24 oifname "enp4s0" counter packets 0 bytes 0 masquerade
+	}
+
+	chain LIBVIRT_PRT {
+		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 593221 bytes 35593260 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 8011 bytes 485642 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 0 bytes 0 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+	}
+
+	chain DOCKER {
+		iifname != "br-11c40c4bc305" tcp dport 8081 counter packets 0 bytes 0 dnat to 172.18.0.2:80
+		iifname != "br-7800c1750502" tcp dport 9091 counter packets 2 bytes 120 dnat to 172.19.0.2:9091
+		iifname != "br-7800c1750502" tcp dport 51413 counter packets 0 bytes 0 dnat to 172.19.0.2:51413
+		iifname != "br-7800c1750502" udp dport 51413 counter packets 38765 bytes 4797323 dnat to 172.19.0.2:51413
+		iifname != "br-5e6e3d898356" tcp dport 3306 counter packets 261 bytes 15660 dnat to 172.21.0.2:3306
+		iifname != "br-5e6e3d898356" tcp dport 8080 counter packets 0 bytes 0 dnat to 172.21.0.4:8080
+		iifname != "br-5e6e3d898356" tcp dport 8084 counter packets 2 bytes 120 dnat to 172.21.0.3:80
+		iifname != "br-c926f0808fd9" tcp dport 8180 counter packets 64 bytes 3840 dnat to 172.20.0.3:8080
+		ip daddr 127.0.0.1 iifname != "docker0" tcp dport 7684 counter packets 0 bytes 0 dnat to 172.17.0.2:8080
+	}
+}
+table ip6 mangle {
+	chain PREROUTING {
+		type filter hook prerouting priority mangle; policy accept;
+	}
+
+	chain INPUT {
+		type filter hook input priority mangle; policy accept;
+	}
+
+	chain FORWARD {
+		type filter hook forward priority mangle; policy accept;
+	}
+
+	chain OUTPUT {
+		type route hook output priority mangle; policy accept;
+	}
+
+	chain POSTROUTING {
+		type filter hook postrouting priority mangle; policy accept;
+		counter packets 51211 bytes 5403971 jump LIBVIRT_PRT
+	}
+
+	chain LIBVIRT_PRT {
+	}
+}
+table ip6 filter {
+	chain INPUT {
+		type filter hook input priority filter; policy accept;
+		counter packets 48959 bytes 5431159 jump LIBVIRT_INP
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy accept;
+		counter packets 0 bytes 0 jump DOCKER-USER
+		counter packets 0 bytes 0 jump DOCKER-FORWARD
+		counter packets 0 bytes 0 jump LIBVIRT_FWX
+		counter packets 0 bytes 0 jump LIBVIRT_FWI
+		counter packets 0 bytes 0 jump LIBVIRT_FWO
+	}
+
+	chain OUTPUT {
+		type filter hook output priority filter; policy accept;
+		counter packets 51211 bytes 5403971 jump LIBVIRT_OUT
+	}
+
+	chain DOCKER-FORWARD {
+		counter packets 0 bytes 0 jump DOCKER-CT
+		counter packets 0 bytes 0 jump DOCKER-INTERNAL
+		counter packets 0 bytes 0 jump DOCKER-BRIDGE
+	}
+
+	chain DOCKER-USER {
+	}
+
+	chain LIBVIRT_FWI {
+	}
+
+	chain LIBVIRT_FWO {
+	}
+
+	chain LIBVIRT_FWX {
+	}
+
+	chain LIBVIRT_INP {
+	}
+
+	chain LIBVIRT_OUT {
+	}
+
+	chain DOCKER {
+	}
+
+	chain DOCKER-BRIDGE {
+	}
+
+	chain DOCKER-CT {
+	}
+
+	chain DOCKER-INTERNAL {
+	}
+}
+table ip6 nat {
+	chain PREROUTING {
+		type nat hook prerouting priority dstnat; policy accept;
+		fib daddr type local counter packets 0 bytes 0 jump DOCKER
+	}
+
+	chain INPUT {
+		type nat hook input priority srcnat; policy accept;
+	}
+
+	chain OUTPUT {
+		type nat hook output priority dstnat; policy accept;
+		ip6 daddr != ::1 fib daddr type local counter packets 0 bytes 0 jump DOCKER
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		counter packets 0 bytes 0 jump LIBVIRT_PRT
+	}
+
+	chain LIBVIRT_PRT {
+	}
+
+	chain DOCKER {
+	}
+}

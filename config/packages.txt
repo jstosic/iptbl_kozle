@@ -1,0 +1,12 @@
+ii  dnsmasq-base                                     2.90-2ubuntu0.4                            amd64        Small caching DNS proxy and DHCP/TFTP server - executable
+ii  iptables                                         1.8.10-3ubuntu2                            amd64        administration tools for packet filtering and NAT
+ii  iptables-persistent                              1.0.20                                     all          boot-time loader for netfilter rules, iptables plugin
+ii  libnftables1:amd64                               1.0.9-1build1                              amd64        Netfilter nftables high level userspace API library
+ii  libnftnl11:amd64                                 1.2.6-2build1                              amd64        Netfilter nftables userspace API library
+ii  libvirt-daemon                                   10.0.0-2ubuntu8.16                         amd64        Virtualization daemon
+ii  libvirt-daemon-config-network                    10.0.0-2ubuntu8.16                         all          Libvirt daemon configuration files (default network)
+ii  libvirt-daemon-config-nwfilter                   10.0.0-2ubuntu8.16                         all          Libvirt daemon configuration files (default network filters)
+ii  libvirt-daemon-driver-qemu                       10.0.0-2ubuntu8.16                         amd64        Virtualization daemon QEMU connection driver
+ii  libvirt-daemon-system                            10.0.0-2ubuntu8.16                         amd64        Libvirt daemon configuration files
+ii  libvirt-daemon-system-systemd                    10.0.0-2ubuntu8.16                         all          Libvirt daemon configuration files (systemd)
+ii  nftables                                         1.0.9-1build1                              amd64        Program to control packet filtering rules by Netfilter project
