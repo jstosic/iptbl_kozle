@@ -1,6 +1,6 @@
 # kozle firewall & DNS-path archive
 
-**Snapshot date:** 2026-12-22 (see `raw/snapshot-timestamp.txt`)
+**Snapshot date:** 2026-12-22, refreshed in the evening (see `raw/snapshot-timestamp.txt`) — dumps now include Phase-2 DNS DNATs **and** the 636 replica RETURN rule
 **Host:** `kozle` — Ubuntu 24.04, LAN `enp4s0` = 192.168.100.73/24 (DHCP, gw .1), WireGuard `wg0` = 10.9.0.1/24, libvirt NAT `virbr0` = 192.168.122.1/24, second NIC `enp3s0` (DHCP, unused for services).
 
 Purpose: complete point-in-time documentation of all iptables/firewall/DNS-relevant state on kozle, **taken before the DNS-published-via-DNAT change (Phase 2)**, so changes can be reviewed against a known-good baseline and rolled back.
@@ -27,7 +27,8 @@ Purpose: complete point-in-time documentation of all iptables/firewall/DNS-relev
 | `config/packages.txt` | relevant package versions |
 | `history/gx150-asusp5b-firewall-history.md` | **lineage of every current rule** — gx150 bridged/WG-hub era, asusP5B docker era, how today's DNAT+hairpin convention formed (distilled from the migration PDF) |
 | `history/asusP5b-rules.v4.saved-2026-04-09` | asusP5B's full persisted ruleset (predecessor of kozle's, extracted from the PDF) |
-| `phase2-dns-plan.md` | **planned change, not yet applied** — review this |
+| `phase2-dns-plan.md` | DNS-VM publish via DNAT — **APPLIED** (LAN part) 2026-12-22 |
+| `history/2026-12-22-ldap-replica-return.md` | **636 RETURN rule** — LDAP replica freed from the blanket DNAT (backup made real) |
 
 ## Who owns which rules
 
@@ -48,6 +49,8 @@ Rules come from three independent writers; the custom ones are only a small frac
 | `nat PREROUTING` | `--dport 8123,3000 → 192.168.122.209` | Home Assistant |
 | `nat PREROUTING` | `--dport 80,443 → 192.168.122.239` | (published web VM) |
 | `nat PREROUTING` | `-d 172.x.0.y ! -i br-... -j DROP` (9 rules) | hardening: docker containers reachable only via their published port, incl. SearXNG `127.0.0.1:7684` loopback-only guard |
+| `nat PREROUTING` | `-i enp4s0 / -i wg0  -d 192.168.100.73 --dport 53 → 192.168.122.162:53` (+ MASQUERADE + FORWARD accepts) | publish the DNS VM (Phase 2 — see `phase2-dns-plan.md`) |
+| `nat PREROUTING` | `-d 192.168.1.87 --dport 636 -j RETURN` (directly above the blanket 636 DNAT) | LDAP backup: replica-bound traffic skips the master rewrite — see `history/2026-12-22-ldap-replica-return.md` |
 | `nat POSTROUTING` | `-d 192.168.122.<x> --dport <p> -j MASQUERADE` (one per published port) | **hairpin convention**: LAN→kozle:port→VM connections arrive with kozle as source, so the VM's reply always returns through kozle (no asymmetric routing) |
 | `nat POSTROUTING` | `-s 10.9.0.0/24,10.10.0.0/24 -o enp4s0 -j MASQUERADE` | WG clients → LAN appear as .73 |
 | `nat POSTROUTING` | `-s 192.168.1.0/24 -d 192.168.100.0/24 -o enp4s0 -j MASQUERADE` | remote site (1.40) → LAN |
@@ -56,7 +59,7 @@ Rules come from three independent writers; the custom ones are only a small frac
 
 ## Persistence mechanism
 
-* `netfilter-persistent.service` — **enabled**; loads `/etc/iptables/rules.v4` + `rules.v6` at boot (saved on **2026-10-24**).
+* `netfilter-persistent.service` — **enabled**; loads `/etc/iptables/rules.v4` + `rules.v6` at boot (saved on **2026-12-22**; earlier baseline 2026-10-24).
 * After any live `iptables -I/-A`, persist with `sudo netfilter-persistent save` (rewrites those files).
 * **Known drift (expected):** live vs on-disk differ only inside `DOCKER*` chains — containers added after 2026-10-24 (e.g. SearXNG `7684→172.17.0.2:8080`) and one container-port swap (80↔8080 on `br-5e6e3d898356`). Docker re-adds its live state regardless of what was saved, so this drift is harmless.
 * libvirt rules are re-applied by libvirt on VM/network start, also outside netfilter-persistent.

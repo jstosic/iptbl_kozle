@@ -17,17 +17,17 @@ table ip mangle {
 
 	chain POSTROUTING {
 		type filter hook postrouting priority mangle; policy accept;
-		counter packets 1931822702 bytes 1846138569020 jump LIBVIRT_PRT
+		counter packets 1933146380 bytes 1847129602732 jump LIBVIRT_PRT
 	}
 
 	chain LIBVIRT_PRT {
-		oifname "virbr0" udp dport 68 counter packets 2354 bytes 775816 xt target "CHECKSUM"
-		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
-		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
-		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
-		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
-		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
-		oifname "virbr0" udp dport 68 counter packets 13810 bytes 4552066 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 2453 bytes 808420 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13909 bytes 4584670 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13909 bytes 4584670 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13909 bytes 4584670 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13909 bytes 4584670 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13909 bytes 4584670 xt target "CHECKSUM"
+		oifname "virbr0" udp dport 68 counter packets 13909 bytes 4584670 xt target "CHECKSUM"
 	}
 }
 table ip raw {
@@ -52,41 +52,43 @@ table ip raw {
 table ip filter {
 	chain INPUT {
 		type filter hook input priority filter; policy accept;
-		tcp dport 25 counter packets 8 bytes 411 accept
-		counter packets 1037282752 bytes 1030531188300 jump LIBVIRT_INP
+		tcp dport 25 counter packets 9 bytes 471 accept
+		counter packets 1038658279 bytes 1031436584676 jump LIBVIRT_INP
 	}
 
 	chain FORWARD {
 		type filter hook forward priority filter; policy accept;
-		counter packets 911919124 bytes 797263920777 jump DOCKER-USER
-		counter packets 911919124 bytes 797263920777 jump DOCKER-FORWARD
-		ip daddr 192.168.122.104 tcp dport 25 counter packets 1939324 bytes 131414966 accept
-		ip daddr 192.168.122.104 tcp dport 465 counter packets 105825 bytes 9903670 accept
-		ip daddr 192.168.122.104 tcp dport 993 counter packets 106746 bytes 10413358 accept
-		ip daddr 192.168.122.104 tcp dport 143 counter packets 27779 bytes 2575025 accept
-		ct state related,established counter packets 846107351 bytes 758518573701 accept
-		ip daddr 192.168.122.145 tcp dport 636 counter packets 156145 bytes 9345533 accept
-		counter packets 9205830 bytes 554040813 jump LIBVIRT_FWX
-		counter packets 9205830 bytes 554040813 jump LIBVIRT_FWI
-		counter packets 9205830 bytes 554040813 jump LIBVIRT_FWO
-		iifname "wg0" oifname "enp4s0" counter packets 46255 bytes 3613854 accept
+		ip daddr 192.168.122.162 tcp dport 53 counter packets 0 bytes 0 accept
+		ip daddr 192.168.122.162 udp dport 53 counter packets 6 bytes 429 accept
+		counter packets 912208418 bytes 797323836456 jump DOCKER-USER
+		counter packets 912208418 bytes 797323836456 jump DOCKER-FORWARD
+		ip daddr 192.168.122.104 tcp dport 25 counter packets 1941496 bytes 131528600 accept
+		ip daddr 192.168.122.104 tcp dport 465 counter packets 105930 bytes 9911721 accept
+		ip daddr 192.168.122.104 tcp dport 993 counter packets 106895 bytes 10428965 accept
+		ip daddr 192.168.122.104 tcp dport 143 counter packets 27783 bytes 2575201 accept
+		ct state related,established counter packets 846299138 bytes 758569398908 accept
+		ip daddr 192.168.122.145 tcp dport 636 counter packets 159009 bytes 9517297 accept
+		counter packets 9261852 bytes 557403620 jump LIBVIRT_FWX
+		counter packets 9261851 bytes 557403560 jump LIBVIRT_FWI
+		counter packets 9261851 bytes 557403560 jump LIBVIRT_FWO
+		iifname "wg0" oifname "enp4s0" counter packets 46283 bytes 3615730 accept
 		iifname "enp4s0" oifname "wg0" ct state related,established counter packets 0 bytes 0 accept
 	}
 
 	chain OUTPUT {
 		type filter hook output priority filter; policy accept;
-		counter packets 1019903588 bytes 1048874648763 jump LIBVIRT_OUT
+		counter packets 1020937966 bytes 1049805766367 jump LIBVIRT_OUT
 	}
 
 	chain DOCKER-FORWARD {
-		counter packets 911919124 bytes 797263920777 jump DOCKER-CT
-		counter packets 887672184 bytes 781568130183 jump DOCKER-INTERNAL
-		counter packets 887672184 bytes 781568130183 jump DOCKER-BRIDGE
-		iifname "br-11c40c4bc305" counter packets 829 bytes 79919 accept
-		iifname "br-5e6e3d898356" counter packets 2493 bytes 247477 accept
-		iifname "br-7800c1750502" counter packets 29961823 bytes 22308183300 accept
+		counter packets 912208418 bytes 797323836456 jump DOCKER-CT
+		counter packets 887946474 bytes 781624795244 jump DOCKER-INTERNAL
+		counter packets 887946474 bytes 781624795244 jump DOCKER-BRIDGE
+		iifname "br-11c40c4bc305" counter packets 1097 bytes 105126 accept
+		iifname "br-5e6e3d898356" counter packets 2505 bytes 248955 accept
+		iifname "br-7800c1750502" counter packets 29982403 bytes 22310286768 accept
 		iifname "docker0" counter packets 9263 bytes 705864 accept
-		iifname "br-c926f0808fd9" counter packets 8804 bytes 17754878 accept
+		iifname "br-c926f0808fd9" counter packets 8892 bytes 17763170 accept
 	}
 
 	chain DOCKER-USER {
@@ -111,7 +113,7 @@ table ip filter {
 	}
 
 	chain LIBVIRT_FWO {
-		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 1497113 bytes 89831617 accept
+		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 1553106 bytes 93192488 accept
 		iifname "virbr0" counter packets 0 bytes 0 reject
 		ip saddr 192.168.122.0/24 iifname "virbr0" counter packets 2 bytes 120 accept
 		iifname "virbr0" counter packets 0 bytes 0 reject
@@ -128,7 +130,7 @@ table ip filter {
 	}
 
 	chain LIBVIRT_FWX {
-		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
+		iifname "virbr0" oifname "virbr0" counter packets 1 bytes 60 accept
 		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
 		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
 		iifname "virbr0" oifname "virbr0" counter packets 0 bytes 0 accept
@@ -138,9 +140,9 @@ table ip filter {
 	}
 
 	chain LIBVIRT_INP {
-		iifname "virbr0" udp dport 53 counter packets 177993 bytes 12175113 accept
-		iifname "virbr0" tcp dport 53 counter packets 60 bytes 3708 accept
-		iifname "virbr0" udp dport 67 counter packets 2371 bytes 763712 accept
+		iifname "virbr0" udp dport 53 counter packets 184890 bytes 12645337 accept
+		iifname "virbr0" tcp dport 53 counter packets 61 bytes 3768 accept
+		iifname "virbr0" udp dport 67 counter packets 2470 bytes 795689 accept
 		iifname "virbr0" tcp dport 67 counter packets 0 bytes 0 accept
 		iifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
 		iifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
@@ -169,9 +171,9 @@ table ip filter {
 	}
 
 	chain LIBVIRT_OUT {
-		oifname "virbr0" udp dport 53 counter packets 32 bytes 2504 accept
+		oifname "virbr0" udp dport 53 counter packets 43 bytes 3395 accept
 		oifname "virbr0" tcp dport 53 counter packets 6 bytes 378 accept
-		oifname "virbr0" udp dport 68 counter packets 2354 bytes 775816 accept
+		oifname "virbr0" udp dport 68 counter packets 2453 bytes 808420 accept
 		oifname "virbr0" tcp dport 68 counter packets 0 bytes 0 accept
 		oifname "virbr0" udp dport 53 counter packets 0 bytes 0 accept
 		oifname "virbr0" tcp dport 53 counter packets 0 bytes 0 accept
@@ -205,7 +207,7 @@ table ip filter {
 		ip daddr 172.21.0.3 iifname != "br-5e6e3d898356" oifname "br-5e6e3d898356" tcp dport 80 counter packets 1 bytes 60 accept
 		ip daddr 172.21.0.4 iifname != "br-5e6e3d898356" oifname "br-5e6e3d898356" tcp dport 8080 counter packets 0 bytes 0 accept
 		ip daddr 172.21.0.2 iifname != "br-5e6e3d898356" oifname "br-5e6e3d898356" tcp dport 3306 counter packets 261 bytes 15660 accept
-		ip daddr 172.19.0.2 iifname != "br-7800c1750502" oifname "br-7800c1750502" udp dport 51413 counter packets 39189 bytes 4844699 accept
+		ip daddr 172.19.0.2 iifname != "br-7800c1750502" oifname "br-7800c1750502" udp dport 51413 counter packets 39428 bytes 4874069 accept
 		ip daddr 172.19.0.2 iifname != "br-7800c1750502" oifname "br-7800c1750502" tcp dport 51413 counter packets 0 bytes 0 accept
 		ip daddr 172.19.0.2 iifname != "br-7800c1750502" oifname "br-7800c1750502" tcp dport 9091 counter packets 2 bytes 120 accept
 		ip daddr 172.18.0.2 iifname != "br-11c40c4bc305" oifname "br-11c40c4bc305" tcp dport 80 counter packets 0 bytes 0 accept
@@ -219,17 +221,17 @@ table ip filter {
 	chain DOCKER-BRIDGE {
 		oifname "br-11c40c4bc305" counter packets 0 bytes 0 jump DOCKER
 		oifname "br-5e6e3d898356" counter packets 263 bytes 15780 jump DOCKER
-		oifname "br-7800c1750502" counter packets 39191 bytes 4844819 jump DOCKER
+		oifname "br-7800c1750502" counter packets 39430 bytes 4874189 jump DOCKER
 		oifname "docker0" counter packets 0 bytes 0 jump DOCKER
 		oifname "br-c926f0808fd9" counter packets 518 bytes 31080 jump DOCKER
 	}
 
 	chain DOCKER-CT {
-		oifname "br-11c40c4bc305" ct state related,established counter packets 799 bytes 2943193 accept
-		oifname "br-5e6e3d898356" ct state related,established counter packets 2190 bytes 1067720 accept
-		oifname "br-7800c1750502" ct state related,established counter packets 24214634 bytes 15665295396 accept
+		oifname "br-11c40c4bc305" ct state related,established counter packets 1062 bytes 3955866 accept
+		oifname "br-5e6e3d898356" ct state related,established counter packets 2202 bytes 1073353 accept
+		oifname "br-7800c1750502" ct state related,established counter packets 24229286 bytes 15667509999 accept
 		oifname "docker0" ct state related,established counter packets 17787 bytes 24586585 accept
-		oifname "br-c926f0808fd9" ct state related,established counter packets 11530 bytes 1897700 accept
+		oifname "br-c926f0808fd9" ct state related,established counter packets 11607 bytes 1915409 accept
 	}
 
 	chain DOCKER-INTERNAL {
@@ -238,17 +240,22 @@ table ip filter {
 table ip nat {
 	chain PREROUTING {
 		type nat hook prerouting priority dstnat; policy accept;
-		iifname "enp4s0" tcp dport 25 counter packets 130842 bytes 7689292 dnat to 192.168.122.104:25
-		tcp dport 8123 counter packets 0 bytes 0 dnat to 192.168.122.209:8123
+		iifname "enp4s0" tcp dport 25 counter packets 131072 bytes 7701368 dnat to 192.168.122.104:25
+		tcp dport 8123 counter packets 1 bytes 60 dnat to 192.168.122.209:8123
 		tcp dport 3000 counter packets 834 bytes 50040 dnat to 192.168.122.209:3000
 		ip daddr 10.8.0.2 tcp dport 80 counter packets 0 bytes 0 dnat to 192.168.122.81:80
 		ip daddr 10.8.0.2 tcp dport 443 counter packets 0 bytes 0 dnat to 192.168.122.81:443
 		ip daddr 10.8.0.2 tcp dport 81 counter packets 0 bytes 0 dnat to 192.168.122.240:80
-		tcp dport 143 counter packets 5555 bytes 293812 dnat to 192.168.122.104:143
-		tcp dport 993 counter packets 7497 bytes 424404 dnat to 192.168.122.104:993
-		tcp dport 465 counter packets 9424 bytes 524888 dnat to 192.168.122.104:465
-		tcp dport 636 counter packets 156272 bytes 9353153 dnat to 192.168.122.145:636
-		fib daddr type local counter packets 2594874 bytes 155222783 jump DOCKER
+		tcp dport 143 counter packets 5557 bytes 293908 dnat to 192.168.122.104:143
+		tcp dport 993 counter packets 7531 bytes 425842 dnat to 192.168.122.104:993
+		tcp dport 465 counter packets 9435 bytes 525492 dnat to 192.168.122.104:465
+		ip daddr 192.168.1.87 tcp dport 636 counter packets 18 bytes 1080 return
+		tcp dport 636 counter packets 159148 bytes 9525637 dnat to 192.168.122.145:636
+		fib daddr type local counter packets 2613969 bytes 156352695 jump DOCKER
+		ip daddr 192.168.100.73 iifname "enp4s0" udp dport 53 counter packets 0 bytes 0 dnat to 192.168.122.162:53
+		ip daddr 192.168.100.73 iifname "enp4s0" tcp dport 53 counter packets 0 bytes 0 dnat to 192.168.122.162:53
+		ip daddr 192.168.100.73 iifname "wg0" udp dport 53 counter packets 2 bytes 104 dnat to 192.168.122.162:53
+		ip daddr 192.168.100.73 iifname "wg0" tcp dport 53 counter packets 0 bytes 0 dnat to 192.168.122.162:53
 	}
 
 	chain INPUT {
@@ -257,38 +264,40 @@ table ip nat {
 
 	chain OUTPUT {
 		type nat hook output priority dstnat; policy accept;
-		ip daddr != 127.0.0.0/8 fib daddr type local counter packets 66 bytes 4154 jump DOCKER
+		ip daddr != 127.0.0.0/8 fib daddr type local counter packets 76 bytes 4721 jump DOCKER
 	}
 
 	chain POSTROUTING {
 		type nat hook postrouting priority srcnat; policy accept;
-		ip saddr 172.20.0.0/16 oifname != "br-c926f0808fd9" counter packets 101 bytes 6060 masquerade
+		ip saddr 172.20.0.0/16 oifname != "br-c926f0808fd9" counter packets 107 bytes 6420 masquerade
 		ip saddr 172.17.0.0/16 oifname != "docker0" counter packets 153 bytes 49071 masquerade
-		ip saddr 172.19.0.0/16 oifname != "br-7800c1750502" counter packets 1682500 bytes 154116412 masquerade
-		ip saddr 172.21.0.0/16 oifname != "br-5e6e3d898356" counter packets 55 bytes 3300 masquerade
-		ip daddr 192.168.122.104 tcp dport 25 counter packets 130839 bytes 7689140 masquerade
-		ip saddr 172.18.0.0/16 oifname != "br-11c40c4bc305" counter packets 22 bytes 1320 masquerade
+		ip saddr 172.19.0.0/16 oifname != "br-7800c1750502" counter packets 1689869 bytes 154824813 masquerade
+		ip saddr 172.21.0.0/16 oifname != "br-5e6e3d898356" counter packets 56 bytes 3360 masquerade
+		ip daddr 192.168.122.104 tcp dport 25 counter packets 131069 bytes 7701216 masquerade
+		ip saddr 172.18.0.0/16 oifname != "br-11c40c4bc305" counter packets 29 bytes 1740 masquerade
 		ip saddr 172.19.0.0/16 oifname != "br-140ad4fa368a" counter packets 30 bytes 1780 masquerade
-		counter packets 6830469 bytes 430460535 jump LIBVIRT_PRT
-		ip daddr 192.168.122.209 tcp dport 8123 counter packets 13054 bytes 783240 masquerade
+		counter packets 6876841 bytes 433356568 jump LIBVIRT_PRT
+		ip daddr 192.168.122.209 tcp dport 8123 counter packets 13128 bytes 787680 masquerade
 		ip daddr 192.168.122.209 tcp dport 3000 counter packets 0 bytes 0 masquerade
-		ip daddr 192.168.122.81 tcp dport 80 counter packets 488114 bytes 29286840 masquerade
+		ip daddr 192.168.122.81 tcp dport 80 counter packets 490576 bytes 29434560 masquerade
 		ip daddr 192.168.122.81 tcp dport 443 counter packets 0 bytes 0 masquerade
 		ip daddr 192.168.122.239 tcp dport 80 counter packets 10911 bytes 654660 masquerade
-		ip saddr 192.168.122.0/24 ip daddr 192.168.122.104 ip protocol tcp counter packets 3 bytes 180 masquerade
+		ip saddr 192.168.122.0/24 ip daddr 192.168.122.104 ip protocol tcp counter packets 10 bytes 600 masquerade
 		ip daddr 192.168.122.104 tcp dport 25 counter packets 0 bytes 0 masquerade
-		ip saddr 10.9.0.0/24 oifname "enp4s0" counter packets 42904 bytes 2995134 masquerade
+		ip saddr 10.9.0.0/24 oifname "enp4s0" counter packets 42925 bytes 2996542 masquerade
 		ip saddr 10.10.0.0/24 oifname "enp4s0" counter packets 11 bytes 672 masquerade
-		ip daddr 192.168.122.145 tcp dport 636 counter packets 156149 bytes 9345773 masquerade
+		ip daddr 192.168.122.145 tcp dport 636 counter packets 159017 bytes 9517777 masquerade
 		ip saddr 192.168.1.0/24 ip daddr 192.168.100.0/24 oifname "enp4s0" counter packets 0 bytes 0 masquerade
+		ip daddr 192.168.122.162 udp dport 53 counter packets 16 bytes 1245 masquerade
+		ip daddr 192.168.122.162 tcp dport 53 counter packets 0 bytes 0 masquerade
 	}
 
 	chain LIBVIRT_PRT {
 		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
 		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
-		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 593221 bytes 35593260 masquerade to :1024-65535
-		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 8011 bytes 485642 masquerade to :1024-65535
-		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 0 bytes 0 masquerade
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 614944 bytes 36896640 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol udp counter packets 8088 bytes 491488 masquerade to :1024-65535
+		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 counter packets 1 bytes 84 masquerade
 		ip saddr 192.168.122.0/24 ip daddr 224.0.0.0/24 counter packets 0 bytes 0 return
 		ip saddr 192.168.122.0/24 ip daddr 255.255.255.255 counter packets 0 bytes 0 return
 		ip saddr 192.168.122.0/24 ip daddr != 192.168.122.0/24 ip protocol tcp counter packets 0 bytes 0 masquerade to :1024-65535
@@ -325,7 +334,7 @@ table ip nat {
 		iifname != "br-11c40c4bc305" tcp dport 8081 counter packets 0 bytes 0 dnat to 172.18.0.2:80
 		iifname != "br-7800c1750502" tcp dport 9091 counter packets 2 bytes 120 dnat to 172.19.0.2:9091
 		iifname != "br-7800c1750502" tcp dport 51413 counter packets 0 bytes 0 dnat to 172.19.0.2:51413
-		iifname != "br-7800c1750502" udp dport 51413 counter packets 38765 bytes 4797323 dnat to 172.19.0.2:51413
+		iifname != "br-7800c1750502" udp dport 51413 counter packets 39000 bytes 4826174 dnat to 172.19.0.2:51413
 		iifname != "br-5e6e3d898356" tcp dport 3306 counter packets 261 bytes 15660 dnat to 172.21.0.2:3306
 		iifname != "br-5e6e3d898356" tcp dport 8080 counter packets 0 bytes 0 dnat to 172.21.0.4:8080
 		iifname != "br-5e6e3d898356" tcp dport 8084 counter packets 2 bytes 120 dnat to 172.21.0.3:80
@@ -352,7 +361,7 @@ table ip6 mangle {
 
 	chain POSTROUTING {
 		type filter hook postrouting priority mangle; policy accept;
-		counter packets 51211 bytes 5403971 jump LIBVIRT_PRT
+		counter packets 51502 bytes 5424227 jump LIBVIRT_PRT
 	}
 
 	chain LIBVIRT_PRT {
@@ -361,7 +370,7 @@ table ip6 mangle {
 table ip6 filter {
 	chain INPUT {
 		type filter hook input priority filter; policy accept;
-		counter packets 48959 bytes 5431159 jump LIBVIRT_INP
+		counter packets 49217 bytes 5450527 jump LIBVIRT_INP
 	}
 
 	chain FORWARD {
@@ -375,7 +384,7 @@ table ip6 filter {
 
 	chain OUTPUT {
 		type filter hook output priority filter; policy accept;
-		counter packets 51211 bytes 5403971 jump LIBVIRT_OUT
+		counter packets 51502 bytes 5424227 jump LIBVIRT_OUT
 	}
 
 	chain DOCKER-FORWARD {
