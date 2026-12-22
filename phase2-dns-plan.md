@@ -1,4 +1,12 @@
-# Phase 2 (NOT YET APPLIED): publish the DNS VM via kozle
+# Phase 2 (APPLIED 2026-12-22 — LAN part only): publish the DNS VM via kozle
+
+> **Status:** Sections A (LAN DNAT) + D applied and persisted (`netfilter-persistent`, 6 rules → rules.v4).
+> **Section B (dnsmasq/WG) and router DNS changes: SKIPPED by owner decision** — router DNS for LAN and
+> dnsmasq for WG remain the network's active DNS; the DNS VM is **opt-in** via `192.168.100.73:53`.
+> autostart of the dns VM: OFF (manual `virsh start dns`).
+> Verified: FORWARD rules #1-2 (before DOCKER-USER); HA/8123 + 465 publishes healthy through FORWARD;
+> virbr0-sourced queries correctly NOT captured (refused, by design); host resolution via router untouched.
+> Pending: end-to-end query from a physical LAN client (run `nslookup ris.mk 192.168.100.73` on a LAN PC).
 
 Goal: LAN + WG clients use the `dns` KVM VM (bind9, `192.168.122.162`, NAT-only) as resolver.
 Address retired: ~~192.168.100.48~~ (no router reservation exists; .48 may get leased from the pool — not reused).
