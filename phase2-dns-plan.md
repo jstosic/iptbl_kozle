@@ -12,6 +12,9 @@
 > and verified end-to-end from asusP5B: `ris.mk→.73`, PTR `.48→ns.ris.mk`, recursion OK. Live PREROUTING
 > now carries 4 DNAT rules for 53: `-i enp4s0` (LAN, unscoped src) + `-i wg0 -s 10.10.0.0/24` (asusP5B site).
 > Note: `192.168.1.0/24`-sourced rules were dropped — that subnet never actually arrives on wg0.
+> **Second follow-up (same day):** Lat5300 (roaming WG client, src 10.9.0.x) tested → refused; the wg0
+> pair was then widened to ANY source arriving via wg0 (tunnel = trust boundary), covering 10.9.0.0/24
+> roaming peers as well. Final shape: `-i enp4s0` + `-i wg0`, both unscoped by source, persisted.
 
 Goal: LAN + WG clients use the `dns` KVM VM (bind9, `192.168.122.162`, NAT-only) as resolver.
 Address retired: ~~192.168.100.48~~ (no router reservation exists; .48 may get leased from the pool — not reused).
@@ -88,8 +91,8 @@ resolvectl query example.org
 ```bash
 sudo iptables -t nat -D PREROUTING -i enp4s0 -p udp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
 sudo iptables -t nat -D PREROUTING -i enp4s0 -p tcp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
-sudo iptables -t nat -D PREROUTING -i wg0 -s 10.10.0.0/24 -p udp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
-sudo iptables -t nat -D PREROUTING -i wg0 -s 10.10.0.0/24 -p tcp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
+sudo iptables -t nat -D PREROUTING -i wg0 -p udp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
+sudo iptables -t nat -D PREROUTING -i wg0 -p tcp -d 192.168.100.73 --dport 53 -j DNAT --to-destination 192.168.122.162:53
 sudo iptables -t nat -D POSTROUTING -d 192.168.122.162/32 -p udp --dport 53 -j MASQUERADE
 sudo iptables -t nat -D POSTROUTING -d 192.168.122.162/32 -p tcp --dport 53 -j MASQUERADE
 sudo iptables -D FORWARD -p udp -d 192.168.122.162 --dport 53 -j ACCEPT
