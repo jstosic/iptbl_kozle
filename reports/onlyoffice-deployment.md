@@ -59,14 +59,40 @@ Now .40 (and its owncloud_new container) reach the proxy over wg0 with src
 locally on .40) are unaffected. Consequence: nerezi server-side docserver calls
 require the WG link up (as everything else at that site).
 
-## ownCloud app configs
+## ownCloud app configs — REAL keys (gotcha learned the hard way)
 
-- kozle (.81, core 10.3.2, app 4.1.3): docserver-url=https://ris.mk/onlyoffice,
-  docserver-inner-url=http://192.168.122.1:8082, jwt_enabled=1, jwt_secret.
+The apps ignore snake_case names. Actual appconfig keys (both 4.1.3 and
+10.0.0): `DocumentServerUrl`, `DocumentServerInternalUrl`, `StorageUrl`
+(unused, empty), `jwt_secret` (JWT is enabled iff secret non-empty — there is
+no jwt_enabled key!), `jwt_header` (default Authorization ✓). Setting
+`docserver-url` etc. does NOTHING (left stale gx150 value
+docsrv.duckdns.org in DocumentServerUrl until fixed 2026-12-24).
+
+- kozle (.81, core 10.3.2, app 4.1.3): DocumentServerUrl=
+  https://ris.mk/onlyoffice/, DocumentServerInternalUrl=http://192.168.122.1:8082/,
+  jwt_secret=<.env>.
 - nerezi (owncloud_new, core 10.11, app 10.0.0 via `occ market:install
-  onlyoffice`): docserver-url=https://ris.mk/onlyoffice, jwt_enabled=1,
-  jwt_secret. NOTE: app 10.x config keys assumed same as 4.x (verified readable
-  via occ); final proof = browser test (open doc from Files).
+  onlyoffice`): DocumentServerUrl=https://ris.mk/onlyoffice/, jwt_secret=<same>.
+- To sanity-check what the app actually holds: `occ config:list onlyoffice`.
+
+## DS callback path (download) — second landmine
+
+DS downloads docs from https://ris.mk/owncloud/index.php/apps/onlyoffice/
+download?doc=<jwt>. Two fixes were needed: container `extra_hosts` pin
+ris.mk→192.168.100.73 (else DNS → public IP → hairpin SNAT → 403) and the
+Apache gate must allow the compose bridge subnet — it is **172.22.0.0/16**
+(created as `onlyoffice_default`, NOT docker0's 172.17!). Check with
+`docker network inspect -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
+onlyoffice_default` after any network recreation.
+
+## Browser test result (2026-12-24)
+
+Editor loads, VPS.xlsx downloaded 200 (1.18 MB) + track session 200. The one
+"Download failed" popup was DS retry attempts 1-2 hitting a pre-reload Apache
+worker (race with the 172.22 gate fix); attempt 3 succeeded.
+Still open for user: co-edit two-window test + save (status=2) round-trip.
+"Code integrity check" yellow banner = unsigned app 4.1.3 on core 10.3.2,
+cosmetic, does not block; revisit when the app is updated.
 
 ## Verified (CLI)
 
