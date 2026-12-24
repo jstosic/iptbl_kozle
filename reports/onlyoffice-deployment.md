@@ -30,9 +30,16 @@ Block inserted in `/etc/apache2/sites-enabled/ris.mk-le-ssl.conf` before
   owncloud, plus `192.168.122.0/24` (for the .81 VM if it ever calls the
   public path; normally it uses inner-url).
 - `ProxyPass /onlyoffice/ → http://127.0.0.1:8082/`, `timeout=3600` (long-lived
-  sockets), `RequestHeader set X-Forwarded-Proto https` (so DS emits wss://),
-  `mod_proxy_wstunnel` enabled — Apache 2.4.58 auto-upgrades websockets
-  (co-editing) through a plain ProxyPass.
+  sockets), `RequestHeader set X-Forwarded-Proto https` (so DS emits wss://).
+- **Websocket gotcha**: mod_proxy_wstunnel was loaded but its automatic upgrade
+  never engaged (backend got plain GET → socket.io 400 "Bad request"). Fixed
+  with explicit rule (verify: curl handshake → 101):
+  `RewriteCond %{QUERY_STRING} transport=websocket` +
+  `RewriteRule ^/onlyoffice/(.*) ws://127.0.0.1:8082/$1 [P,L]`
+- **Subpath gotcha 2**: DS generates the converted-file URL as root-relative
+  `/cache/files/...` (ignores the /onlyoffice prefix) → 404 into whatever
+  backend owns `ProxyPass /`. Fixed by additionally proxying `/cache/` →
+  container at vhost root (same Require-ip gate; URLs are md5+expires signed).
 
 ## JWT — ENABLED (old VM had it off)
 
@@ -85,14 +92,19 @@ Apache gate must allow the compose bridge subnet — it is **172.22.0.0/16**
 `docker network inspect -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
 onlyoffice_default` after any network recreation.
 
-## Browser test result (2026-12-24)
+## Browser test result (2026-12-24) — ✅ WORKING (both ownClouds)
 
-Editor loads, VPS.xlsx downloaded 200 (1.18 MB) + track session 200. The one
-"Download failed" popup was DS retry attempts 1-2 hitting a pre-reload Apache
-worker (race with the 172.22 gate fix); attempt 3 succeeded.
-Still open for user: co-edit two-window test + save (status=2) round-trip.
-"Code integrity check" yellow banner = unsigned app 4.1.3 on core 10.3.2,
-cosmetic, does not block; revisit when the app is updated.
+Editors open, download/co-edit path verified after fixing both subpath
+gotchas (websocket tunnel + /cache alias). Two-window co-edit + save
+round-trip still worth a quick user check.
+Menu UX differs by app generation, NOT a fault: app 10.0.0 (nerezi) shows
+"Open/Convert in ONLYOFFICE" in the … dropdown; app 4.1.3 (kozle) has no
+dropdown items — its design is double-click = open in ONLYOFFICE (default
+action) + hover-row icon. Newer app releases need core ≥ 10.11; kozle runs
+ownCloud 10.3.2 (EOL 2018), so kozle's menu stays classic unless core is
+upgraded (separate project).
+"Code integrity check" yellow banner = unsigned/older app files on core
+10.3.2, cosmetic, does not block.
 
 ## Verified (CLI)
 
