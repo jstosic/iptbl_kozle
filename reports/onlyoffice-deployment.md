@@ -18,7 +18,13 @@ ownCloud nerezi (.40 container) ──https://ris.mk/onlyoffice via wg0──▶
   (docker.service is enabled → survives kozle reboot = autostart).
 - Binds ONLY `127.0.0.1:8082` (Apache) + `192.168.122.1:8082` (virbr0, for the
   KVM ownCloud VM). Never exposed on LAN/WAN. No new iptables rules.
-- Named volumes: `oo_data oo_log oo_db oo_redis oo_rabbit`.
+- Named volumes: `oo_data oo_log oo_db oo_redis oo_rabbit` — deliberately NOT
+  bind mounts under the project dir (owner decision 2026-12-24): ONLYOFFICE's
+  six services chown data dirs at boot and bind mounts notoriously break that;
+  folder holds only compose+.env = full recipe. Inspect: `docker volume ls |
+  grep onlyoffice`. Backup one-liner (e.g. before DS upgrade):
+  `docker run --rm -v onlyoffice_oo_db:/src:ro -v ~/backups:/dst alpine tar
+  czf /dst/oo-db-$(date +%F).tgz -C /src .`
 - Secrets in `.env` (chmod 600): `JWT_SECRET` (shared with both ownCloud apps),
   `DS_VERSION` pin.
 
