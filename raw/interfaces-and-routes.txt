@@ -1,37 +1,72 @@
 lo               UNKNOWN        127.0.0.1/8 ::1/128 
-enp4s0           UP             192.168.100.73/24 metric 100 fe80::3a2c:4aff:feb0:19b/64 
+enp4s0           UP             192.168.100.74/24 192.168.100.73/24 metric 100 fe80::3a2c:4aff:feb0:19b/64 
 wg0              UNKNOWN        10.9.0.1/24 
 virbr0           UP             192.168.122.1/24 
-br-11c40c4bc305  UP             172.18.0.1/16 fe80::ac6a:3fff:fe6d:a588/64 
-docker0          UP             172.17.0.1/16 fe80::9c2c:7fff:fe0b:5492/64 
-br-5e6e3d898356  UP             172.21.0.1/16 fe80::41d:aff:feab:90d9/64 
-br-7800c1750502  UP             172.19.0.1/16 fe80::64c1:c6ff:fe3a:c4df/64 
-veth0eb0ec2@if2  UP             fe80::8b2:3bff:fe57:e298/64 
-veth4a7ff7f@if2  UP             fe80::c4e5:18ff:fee2:c968/64 
-vnet1            UNKNOWN        fe80::fc54:ff:fed0:e412/64 
-vnet2            UNKNOWN        fe80::fc54:ff:fe7a:6c4/64 
-vnet3            UNKNOWN        fe80::fc54:ff:fe64:290f/64 
-vnet4            UNKNOWN        fe80::fc54:ff:fec0:23de/64 
-veth130c09c@if2  UP             fe80::18d1:75ff:fe9c:1cba/64 
-veth8831d66@if2  UP             fe80::3cc6:d6ff:febc:678f/64 
-vnet6            UNKNOWN        fe80::fc54:ff:fe0d:c121/64 
-br-c926f0808fd9  UP             172.20.0.1/16 fe80::bc16:2fff:fe4f:346e/64 
-vethe3a12d3@if2  UP             fe80::b0e6:1cff:fed9:9bce/64 
-vethdc7441e@if2  UP             fe80::7c4a:3ff:fed4:ac93/64 
-vethdb01352@if2  UP             fe80::3c9b:5dff:fe60:c928/64 
-ai               UNKNOWN        10.110.120.100/32 
-vethfd69bf3@if2  UP             fe80::94e7:7eff:fecf:4c15/64 
-vnet34           UNKNOWN        fe80::fc54:ff:fe49:8dfe/64 
+br-11c40c4bc305  UP             172.18.0.1/16 fe80::2c45:95ff:fe25:6125/64 
+br-4a36480c24e2  UP             172.22.0.1/16 fe80::9837:fcff:fe1b:fd49/64 
+br-5e6e3d898356  UP             172.21.0.1/16 fe80::f86b:39ff:fe5b:b6ce/64 
+br-7800c1750502  UP             172.19.0.1/16 fe80::fc81:b8ff:fe19:1196/64 
+docker0          UP             172.17.0.1/16 fe80::1087:8eff:fe64:2e59/64 
+br-c926f0808fd9  UP             172.20.0.1/16 fe80::78ec:9cff:fe5d:d25c/64 
+br-f54c305e591b  UP             172.23.0.1/16 fe80::1c38:53ff:fea8:c269/64 
+vnet0            UNKNOWN        fe80::fc54:ff:fec0:23de/64 
+vnet1            UNKNOWN        fe80::fc54:ff:fe64:290f/64 
+vethd86ae6b@if2  UP             fe80::4001:c2ff:fe18:6d51/64 
+veth391a782@if2  UP             fe80::f456:caff:fe88:19ac/64 
+vethb05f8e0@if2  UP             fe80::5072:faff:fe87:bfc3/64 
+veth65ca21e@if2  UP             fe80::2462:11ff:fec9:cdf0/64 
+veth2b85297@if2  UP             fe80::c095:7cff:fe58:5cc5/64 
+veth1a57bc2@if2  UP             fe80::b8e6:bcff:fe47:ccf5/64 
+vethce26af0@if2  UP             fe80::c63:d0ff:fe2b:f9b2/64 
+veth09afbc8@if2  UP             fe80::acd4:9cff:fe08:6cc9/64 
+veth2418820@if2  UP             fe80::b4f3:29ff:fea4:4362/64 
+veth03600f6@if2  UP             fe80::4cde:9dff:febb:5f8d/64 
+vnet2            UNKNOWN        fe80::fc54:ff:fe0d:c121/64 
+vnet3            UNKNOWN        fe80::fc54:ff:fe7a:6c4/64 
+veth7e8735c@if2  UP             fe80::d061:e7ff:fe99:81c4/64 
+vnet4            UNKNOWN        fe80::fc54:ff:fed0:e412/64 
+vnet7            UNKNOWN        fe80::fc54:ff:fe58:9a97/64 
+
 default via 192.168.100.1 dev enp4s0 proto dhcp src 192.168.100.73 metric 100 
 10.9.0.0/24 dev wg0 proto kernel scope link src 10.9.0.1 
 10.10.0.0/24 dev wg0 scope link 
-10.110.120.0/24 dev ai scope link 
 172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 
 172.18.0.0/16 dev br-11c40c4bc305 proto kernel scope link src 172.18.0.1 
 172.19.0.0/16 dev br-7800c1750502 proto kernel scope link src 172.19.0.1 
 172.20.0.0/16 dev br-c926f0808fd9 proto kernel scope link src 172.20.0.1 
 172.21.0.0/16 dev br-5e6e3d898356 proto kernel scope link src 172.21.0.1 
+172.22.0.0/16 dev br-4a36480c24e2 proto kernel scope link src 172.22.0.1 
+172.23.0.0/16 dev br-f54c305e591b proto kernel scope link src 172.23.0.1 
 192.168.1.0/24 dev wg0 scope link 
-192.168.100.0/24 dev enp4s0 proto kernel scope link src 192.168.100.73 metric 100 
+192.168.100.0/24 dev enp4s0 proto kernel scope link src 192.168.100.74 
 192.168.100.1 dev enp4s0 proto dhcp scope link src 192.168.100.73 metric 100 
 192.168.122.0/24 dev virbr0 proto kernel scope link src 192.168.122.1 
+
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp4s0           UP             38:2c:4a:b0:01:9b <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wg0              UNKNOWN        <POINTOPOINT,NOARP,UP,LOWER_UP> 
+virbr0           UP             52:54:00:b2:95:60 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-11c40c4bc305  UP             2e:45:95:25:61:25 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-4a36480c24e2  UP             9a:37:fc:1b:fd:49 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-5e6e3d898356  UP             fa:6b:39:5b:b6:ce <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-7800c1750502  UP             fe:81:b8:19:11:96 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+docker0          UP             12:87:8e:64:2e:59 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-c926f0808fd9  UP             7a:ec:9c:5d:d2:5c <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-f54c305e591b  UP             1e:38:53:a8:c2:69 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vnet0            UNKNOWN        fe:54:00:c0:23:de <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vnet1            UNKNOWN        fe:54:00:64:29:0f <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethd86ae6b@if2  UP             42:01:c2:18:6d:51 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth391a782@if2  UP             f6:56:ca:88:19:ac <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethb05f8e0@if2  UP             52:72:fa:87:bf:c3 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth65ca21e@if2  UP             26:62:11:c9:cd:f0 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth2b85297@if2  UP             c2:95:7c:58:5c:c5 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth1a57bc2@if2  UP             ba:e6:bc:47:cc:f5 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethce26af0@if2  UP             0e:63:d0:2b:f9:b2 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth09afbc8@if2  UP             ae:d4:9c:08:6c:c9 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth2418820@if2  UP             b6:f3:29:a4:43:62 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth03600f6@if2  UP             4e:de:9d:bb:5f:8d <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vnet2            UNKNOWN        fe:54:00:0d:c1:21 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vnet3            UNKNOWN        fe:54:00:7a:06:c4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth7e8735c@if2  UP             d2:61:e7:99:81:c4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vnet4            UNKNOWN        fe:54:00:d0:e4:12 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vnet7            UNKNOWN        fe:54:00:58:9a:97 <BROADCAST,MULTICAST,UP,LOWER_UP> 

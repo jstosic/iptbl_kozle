@@ -1,0 +1,8 @@
+network:
+  version: 2
+  ethernets:
+    enp4s0:
+      dhcp4: true
+      wakeonlan: true
+      # 2026-12-30 front-door address: LAN -> :80/:443 -> DNAT -> 192.168.1.40 (Nerezi sites)
+      addresses: [192.168.100.74/24]

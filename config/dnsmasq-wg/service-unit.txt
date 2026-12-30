@@ -1,5 +1,3 @@
-dnsmasq service unit file:
-# /etc/systemd/system/dnsmasq-wireguard.service
 [Unit]
 Description=DNS resolver for WireGuard clients
 After=network-online.target wg-quick@wg0.service

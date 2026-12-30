@@ -1,6 +1,6 @@
 # kozle firewall & DNS-path archive
 
-**Snapshot date:** 2026-12-22, refreshed in the evening (see `raw/snapshot-timestamp.txt`) — dumps now include Phase-2 DNS DNATs **and** the 636 replica RETURN rule
+**Snapshot date:** 2026-12-22, refreshed **2026-12-30** (see `raw/snapshot-timestamp.txt`) — dumps now include Phase-2 DNS DNATs, the 636 replica RETURN rule **and the `.74` Nerezi front-door** (see `history/2026-12-30-frontdoor-74.md`)
 **Host:** `kozle` — Ubuntu 24.04, LAN `enp4s0` = 192.168.100.73/24 (DHCP, gw .1), WireGuard `wg0` = 10.9.0.1/24, libvirt NAT `virbr0` = 192.168.122.1/24, second NIC `enp3s0` (DHCP, unused for services).
 
 Purpose: complete point-in-time documentation of all iptables/firewall/DNS-relevant state on kozle, **taken before the DNS-published-via-DNAT change (Phase 2)**, so changes can be reviewed against a known-good baseline and rolled back.
@@ -28,6 +28,7 @@ Purpose: complete point-in-time documentation of all iptables/firewall/DNS-relev
 | `history/gx150-asusp5b-firewall-history.md` | **lineage of every current rule** — gx150 bridged/WG-hub era, asusP5B docker era, how today's DNAT+hairpin convention formed (distilled from the migration PDF) |
 | `history/asusP5b-rules.v4.saved-2026-04-09` | asusP5B's full persisted ruleset (predecessor of kozle's, extracted from the PDF) |
 | `phase2-dns-plan.md` | DNS-VM publish via DNAT — **APPLIED** (LAN part) 2026-12-22 |
+| `history/2026-12-30-frontdoor-74.md` | **`.74` front-door** — flat LAN reaches the Nerezi sites via DNAT into the WG tunnel; + netplan consolidation, ufw-unit disable |
 | `history/2026-12-22-ldap-replica-return.md` | **636 RETURN rule** — LDAP replica freed from the blanket DNAT (backup made real) |
 
 ## Who owns which rules
@@ -54,8 +55,9 @@ Rules come from three independent writers; the custom ones are only a small frac
 | `nat POSTROUTING` | `-d 192.168.122.<x> --dport <p> -j MASQUERADE` (one per published port) | **hairpin convention**: LAN→kozle:port→VM connections arrive with kozle as source, so the VM's reply always returns through kozle (no asymmetric routing) |
 | `nat POSTROUTING` | `-s 10.9.0.0/24,10.10.0.0/24 -o enp4s0 -j MASQUERADE` | WG clients → LAN appear as .73 |
 | `nat POSTROUTING` | `-s 192.168.1.0/24 -d 192.168.100.0/24 -o enp4s0 -j MASQUERADE` | remote site (1.40) → LAN |
+| `nat PREROUTING` | `-d 192.168.100.74 --dport 80,443 → 192.168.1.40` (+`POSTROUTING` MASQUERADE `-o wg0`) | **`.74` front-door (2026-12-30)**: flat LAN → Nerezi sites — see `history/2026-12-30-frontdoor-74.md` |
 
-**Chains/policies:** filter/nat all `ACCEPT` by default — the FORWARD accepts are allow-listing only because of `state RELATED,ESTABLISHED` + the explicit port rules working *with* the DNAT, not a deny wall. There is **no** ufw, no nftables.service (disabled), no if-up.d firewall scripts, no fail2ban unit.
+**Chains/policies:** filter/nat all `ACCEPT` by default — the FORWARD accepts are allow-listing only because of `state RELATED,ESTABLISHED` + the explicit port rules working *with* the DNAT, not a deny wall. There is **no** ufw (leftover init unit disabled 2026-12-30 — it flushed iptables at boot), no nftables.service (disabled), no if-up.d firewall scripts, no fail2ban unit.
 
 ## Persistence mechanism
 

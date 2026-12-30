@@ -1,11 +1,15 @@
-network:
-  version: 2
-  ethernets:
-    enp4s0:
-      dhcp4: true
-      wakeonlan: true
+single consolidated netplan /etc/netplan/99-kozle.yaml (merged 2026-12-30 from 00-default.yaml + 50-cloud-init.yaml + 90-frontdoor.yaml; originals: /root/netplan-backup-20261230/)
+
+# 2026-12-30: consolidated single netplan (merged 00-default.yaml + 50-cloud-init.yaml + 90-frontdoor.yaml).
+# cloud-init is disabled on this host (see /etc/cloud/cloud-init.disabled).
+# Backups of the three original files: /root/netplan-backup-20261230/
 network:
   version: 2
   ethernets:
     enp3s0:
       dhcp4: true
+    enp4s0:
+      dhcp4: true
+      wakeonlan: true
+      # front-door address: LAN -> :80/:443 -> DNAT -> 192.168.1.40 (Nerezi sites), see ~/iptbl_kozle
+      addresses: [192.168.100.74/24]
